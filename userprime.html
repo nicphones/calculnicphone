@@ -465,8 +465,19 @@ function renderTabla(equipos){
   const tbody = document.getElementById("tabla");
   tbody.innerHTML = "";
   equipos.forEach(eq => {
+    const search = normalizarTexto([
+      eq.modelo,
+      modeloCorto(eq.modelo),
+      eq.gb,
+      eq.color,
+      eq.bateria,
+      eq.precioUSD,
+      eq.usdFinal,
+      eq.pesos
+    ].join(" "));
+
     tbody.innerHTML += `
-      <tr data-search="${eq.search}">
+      <tr data-search="${search}">
         <td data-col="modelo" data-label="MODELO"><strong>${modeloCorto(eq.modelo)}</strong></td>
         <td data-col="color" data-label="COLOR"><span class="color-pill ${claseColor(eq.color)}">${eq.color}</span></td>
         <td data-col="gb" data-label="GB"><span class="badge">${eq.gb}</span></td>
@@ -738,14 +749,16 @@ async function copiarLinkCliente(){
 }
 
 function buscarFila(){
-  const texto = normalizarTexto(busquedaInput.value);
-  if(!texto) return;
+  const terminos = normalizarTexto(busquedaInput.value).split(/\s+/).filter(Boolean);
+  if(!terminos.length) return;
   const filas = document.querySelectorAll("[data-search]");
   filas.forEach(fila => fila.style.outline = "none");
   for(const fila of filas){
-    if((fila.dataset.search || "").includes(texto)){
+    const busqueda = normalizarTexto(fila.dataset.search || "");
+    if(terminos.every(termino => busqueda.includes(termino))){
       fila.scrollIntoView({ behavior:"smooth", block:"center" });
       fila.style.outline = "3px solid #00ff88";
+      status.textContent = "Resultado encontrado";
       return;
     }
   }
